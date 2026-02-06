@@ -31,7 +31,13 @@ from .clustering import (
     update_cluster_centroid,
     utc_now_iso,
 )
-from .embedding import DeterministicTestEmbedder, FastembedEmbedder, decode_f32, encode_f32
+from .embedding import (
+    DeterministicTestEmbedder,
+    FastembedEmbedder,
+    HashingEmbedder,
+    decode_f32,
+    encode_f32,
+)
 from .paths import resolve_codex_home
 from .sanitize import sanitize_for_embedding
 
@@ -391,9 +397,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--embed-backend",
-        default=os.environ.get("COMPOUNDING_MEMORY_EMBED_BACKEND", "fastembed"),
-        choices=["fastembed", "test"],
-        help="Embedding backend (default: fastembed).",
+        default=os.environ.get("COMPOUNDING_MEMORY_EMBED_BACKEND", "auto"),
+        choices=["auto", "fastembed", "hash", "test"],
+        help="Embedding backend (default: auto).",
     )
     parser.add_argument(
         "--embed-model",
@@ -464,6 +470,7 @@ def main(argv: list[str] | None = None) -> int:
         state.pop("clusters", None)
         state.pop("cluster_next_id", None)
         state.pop("embed", None)
+        state.pop("history", None)
         state["last_history_ts"] = 0
 
     last_ts = int(state.get("last_history_ts") or 0)
@@ -472,12 +479,23 @@ def main(argv: list[str] | None = None) -> int:
     # Load cluster state.
     clusters, next_id, state_dim = _load_clusters_from_state(state)
 
-    # Embedder (required by default; tests can use --embed-backend test)
-    if args.embed_backend == "test":
+    embed_backend_requested = str(args.embed_backend)
+    embed_backend_effective = embed_backend_requested
+    fallback_allowed = embed_backend_requested == "auto"
+
+    # Embedder selection. Default is "auto" (semantic if available, else fallback).
+    if embed_backend_requested == "test":
         embedder = DeterministicTestEmbedder(dim=384)
+        embed_backend_effective = "test"
+        embed_model_name = embedder.info().model
+    elif embed_backend_requested == "hash":
+        embedder = HashingEmbedder(dim=384)
+        embed_backend_effective = "hash"
         embed_model_name = embedder.info().model
     else:
+        # "auto" or "fastembed"
         embedder = FastembedEmbedder(model=args.embed_model, batch_size=args.embed_batch_size)
+        embed_backend_effective = "fastembed"
         embed_model_name = args.embed_model
 
     processed_lines = 0
@@ -490,8 +508,35 @@ def main(argv: list[str] | None = None) -> int:
     builder = EpisodeBuilder(gap_secs=args.episode_gap_secs, max_text_chars=4000, max_line_chars=500)
     episodes: list[Episode] = []
 
-    with history_path.open("r", encoding="utf-8", errors="replace") as f:
-        for line in f:
+    # Incremental scan: if we have a prior byte offset and the file only grew,
+    # seek to that offset and process just appended lines.
+    start_offset = 0
+    history_state = state.get("history")
+    if (
+        not args.rebuild
+        and args.since_ts < 0
+        and isinstance(history_state, dict)
+        and history_state.get("path") == str(history_path)
+    ):
+        try:
+            prev_offset = int(history_state.get("offset") or 0)
+        except Exception:
+            prev_offset = 0
+        try:
+            size_now = history_path.stat().st_size
+        except FileNotFoundError:
+            size_now = 0
+        if 0 < prev_offset <= size_now:
+            start_offset = prev_offset
+
+    final_offset = 0
+    with history_path.open("rb") as f:
+        if start_offset:
+            f.seek(start_offset)
+        final_offset = f.tell()
+        for raw_line in f:
+            final_offset = f.tell()
+            line = raw_line.decode("utf-8", errors="replace")
             try:
                 obj = json.loads(line)
             except Exception:
@@ -525,8 +570,24 @@ def main(argv: list[str] | None = None) -> int:
         texts = [e.embed_text for e in episodes]
         vectors: list[list[float]] = []
         bs = max(1, int(args.embed_batch_size))
-        for i in range(0, len(texts), bs):
-            vectors.extend(embedder.embed_texts(texts[i : i + bs]))
+
+        try:
+            for i in range(0, len(texts), bs):
+                vectors.extend(embedder.embed_texts(texts[i : i + bs]))
+        except Exception as exc:
+            if fallback_allowed:
+                print(
+                    "compounding-memory: semantic embeddings unavailable; using hash clustering.",
+                    file=sys.stderr,
+                )
+                embedder = HashingEmbedder(dim=384)
+                embed_backend_effective = "hash"
+                embed_model_name = embedder.info().model
+                vectors = embedder.embed_texts(texts)
+            else:
+                print(f"Embedding failed ({exc.__class__.__name__}).", file=sys.stderr)
+                return 2
+
         for e, v in zip(episodes, vectors, strict=False):
             e.vector = v
 
@@ -600,7 +661,7 @@ def main(argv: list[str] | None = None) -> int:
     digest_lines.append(f"Processed episodes: **{processed_episodes}**\n")
     if min_ts is not None and max_ts is not None:
         digest_lines.append(f"Range: `{min_ts}` ({_iso(min_ts)}) -> `{max_ts}` ({_iso(max_ts)})\n")
-    digest_lines.append(f"Embedding backend: `{args.embed_backend}`\n")
+    digest_lines.append(f"Embedding backend: `{embed_backend_effective}`\n")
     digest_lines.append(f"Embedding model: `{embed_model_name}`\n")
     if dim > 0:
         digest_lines.append(f"Embedding dim: `{dim}`\n")
@@ -679,15 +740,27 @@ def main(argv: list[str] | None = None) -> int:
     digest_path.write_text(digest, encoding="utf-8")
 
     # Update state
-    state["version"] = 2
+    state["version"] = 3
     state["last_digest_at"] = now_utc.isoformat(timespec="seconds")
     state.setdefault("digests", [])
     state["digests"] = list(state["digests"])[-50:]
 
     state.setdefault("embed", {})
-    state["embed"]["backend"] = args.embed_backend
+    state["embed"]["backend"] = embed_backend_effective
     state["embed"]["model"] = embed_model_name
     state["embed"]["dim"] = dim
+
+    # Track history.jsonl tail position for incremental runs.
+    try:
+        st = history_path.stat()
+        state["history"] = {
+            "path": str(history_path),
+            "offset": int(final_offset),
+            "size": int(st.st_size),
+            "mtime_ns": int(st.st_mtime_ns),
+        }
+    except FileNotFoundError:
+        pass
 
     _store_clusters_to_state(state, clusters=clusters, next_id=next_id, dim=dim)
 
@@ -699,7 +772,7 @@ def main(argv: list[str] | None = None) -> int:
         "processed_episodes": processed_episodes,
         "range_min_ts": min_ts,
         "range_max_ts": max_ts,
-        "embed_backend": args.embed_backend,
+        "embed_backend": embed_backend_effective,
         "embed_model": embed_model_name,
         "embed_dim": dim,
         "clusters_created": created_clusters,

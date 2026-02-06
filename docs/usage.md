@@ -25,6 +25,7 @@ python scripts/digest_history.py
 
 Notes:
 - The digest clusters work episodes using CPU embeddings (via `fastembed`).
+- First run may create a managed venv under `CODEX_HOME/.cache/compounding-memory/.venv`.
 - First run will download an embedding model.
 - Output is aggregate-only (no raw history lines are written).
 

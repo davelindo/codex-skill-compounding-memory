@@ -16,7 +16,7 @@ Maintain a low-noise, compounding memory store under `~/.codex/` (or `$CODEX_HOM
 
 Run the scripts directly (works from a skill install under `~/.codex/skills/compounding-memory`, or from a git clone):
 
-Note: `digest_history.py` requires Python dependencies (CPU embedding via `fastembed`). From the repo root, run `python -m pip install -e .`.
+Note: `digest_history.py` self-bootstraps a managed venv under `CODEX_HOME/.cache/compounding-memory/.venv` on first run (may take a minute).
 
 ```bash
 python scripts/stripe.py \\

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import base64
+import collections
 import hashlib
 import math
+import re
 import struct
 from dataclasses import dataclass
 
@@ -98,6 +100,42 @@ class FastembedEmbedder(Embedder):
 
         if out and self._dim == 0:
             self._dim = len(out[0])
+        return out
+
+
+class HashingEmbedder(Embedder):
+    """Stdlib-only fallback embedder.
+
+    Uses a simple feature hashing trick over sanitized tokens.
+    """
+
+    _RE_TOKEN = re.compile(r"<[A-Z_]+>|[a-z0-9][a-z0-9_./:-]{1,50}", re.IGNORECASE)
+
+    def __init__(self, *, dim: int = 384, model: str = "hashing-v1") -> None:
+        self._dim = dim
+        self._model = model
+
+    def info(self) -> EmbedInfo:
+        return EmbedInfo(backend="hash", model=self._model, dim=self._dim)
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        out: list[list[float]] = []
+        dim = self._dim
+
+        for t in texts:
+            vec = [0.0] * dim
+            if t:
+                tokens = [m.group(0).lower() for m in self._RE_TOKEN.finditer(t)]
+                counts = collections.Counter(tokens)
+                for tok, count in counts.items():
+                    # 64-bit stable hash; use low bits for index, next bit for sign.
+                    h = hashlib.blake2b(tok.encode("utf-8", errors="replace"), digest_size=8).digest()
+                    idx = int.from_bytes(h[:4], "little") % dim
+                    sign = 1.0 if (h[4] & 1) == 0 else -1.0
+                    weight = 1.0 + math.log1p(count)
+                    vec[idx] += sign * weight
+            out.append(_l2_normalize(vec))
+
         return out
 
 
