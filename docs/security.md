@@ -7,7 +7,7 @@ This project is designed to reduce accidental secret leakage into durable notes.
 - Secret-like pattern detection (`lint`) over `CODEX_HOME/memory.md` and `CODEX_HOME/memories/**/*.md`.
 - Fail-closed behavior: lint returns non-zero on any match.
 - Stripe input pre-check: refuses to write if any input field matches a secret-like pattern.
-- Digest is aggregate-only: it never copies raw history text into digest output.
+- Digest is aggregate-only: it does not write raw history lines to disk. It computes embeddings from a sanitized representation.
 
 ## What it does not do
 

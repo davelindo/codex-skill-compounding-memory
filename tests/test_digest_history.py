@@ -17,7 +17,7 @@ def test_digest_history_aggregate_only(tmp_path) -> None:
     ]
     history_path.write_text("".join(json.dumps(x) + "\n" for x in history_lines), encoding="utf-8")
 
-    rc = digest_main(["--codex-home", str(codex_home)])
+    rc = digest_main(["--codex-home", str(codex_home), "--embed-backend", "test"])
     assert rc == 0
 
     # Find newest digest.

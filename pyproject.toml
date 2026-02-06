@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "compounding-memory"
-version = "0.1.0"
+version = "0.2.0"
 description = "Codex skill to journal and promote durable lessons (with strict secret redaction)."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,6 +17,10 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+  "fastembed>=0.7.4",
 ]
 
 [project.optional-dependencies]

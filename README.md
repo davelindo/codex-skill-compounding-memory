@@ -4,7 +4,7 @@ Capture and compound durable lessons learned across long Codex runs into an alwa
 
 This repo provides:
 - `stripe`: journal a post-run stripe (context, hard part, what worked, lesson, tags)
-- `digest-history`: scan Codex history into an aggregate-only digest (no raw log copying)
+- `digest-history`: cluster Codex history episodes using CPU embeddings (aggregate-only; no raw log copying)
 - `lint`: secret-lint memory files and enforce size caps
 
 ## Install
@@ -16,6 +16,9 @@ Clone into your Codex skills directory:
 ```bash
 mkdir -p ~/.codex/skills
 git clone https://github.com/davelindo/codex-skill-compounding-memory ~/.codex/skills/compounding-memory
+
+# Install Python dependencies (required for digest-history)
+python -m pip install -e ~/.codex/skills/compounding-memory
 ```
 
 ### Option B: Use from any clone
@@ -35,7 +38,7 @@ python scripts/stripe.py \
   --lesson "…" \
   --tags "python,rag"
 
-# Create an aggregate-only digest from history.jsonl
+# Create a semantic-cluster digest from history.jsonl
 python scripts/digest_history.py
 
 # Secret-lint memory files
@@ -52,7 +55,7 @@ compounding-memory lint
 
 ## Safety Model (Why This Is Safe-ish)
 
-- `digest-history` is aggregate-only: it never copies raw history text into durable memory.
+- `digest-history` is aggregate-only: it does not write raw history lines to disk (embeddings are computed from a sanitized representation).
 - `stripe` refuses to write if inputs look like secrets.
 - `lint` fails closed on secret-like patterns and enforces size caps for curated files.
 

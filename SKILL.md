@@ -16,6 +16,8 @@ Maintain a low-noise, compounding memory store under `~/.codex/` (or `$CODEX_HOM
 
 Run the scripts directly (works from a skill install under `~/.codex/skills/compounding-memory`, or from a git clone):
 
+Note: `digest_history.py` requires Python dependencies (CPU embedding via `fastembed`). From the repo root, run `python -m pip install -e .`.
+
 ```bash
 python scripts/stripe.py \\
   --context "…" \\
@@ -38,9 +40,13 @@ Do this after any non-trivial run where something was non-obvious (gotcha, repea
 1. Run `scripts/stripe.py` and fill in: Context, Hard part, What worked, Lesson, Tags.
 2. Immediately run `scripts/lint_memories.py` (fail closed if any secret-like content is present).
 
-### 2) Scan Codex History (Sanitized Digest)
+### 2) Scan Codex History (Semantic Digest; Aggregate-Only)
 
-Use this to find recurring themes (errors, tools, libraries) without copying raw logs.
+Use this to find recurring patterns (errors, tools, libraries) without copying raw logs.
+
+Notes:
+- The digest clusters episodes using CPU embeddings.
+- First run will download an embedding model.
 
 1. Run `scripts/digest_history.py` to create a compact, redacted digest under `~/.codex/memories/_ingest/`.
 2. Use the digest to decide what to promote into curated theme files.

@@ -15,6 +15,16 @@ Then run scripts via:
 python ~/.codex/skills/compounding-memory/scripts/stripe.py --help
 ```
 
+## Python dependencies
+
+`digest-history` uses CPU embeddings via `fastembed`.
+
+From the repo root (or the skill directory), install dependencies:
+
+```bash
+python -m pip install -e .
+```
+
 ## Configure CODEX_HOME (optional)
 
 By default, the tools use `~/.codex`.
