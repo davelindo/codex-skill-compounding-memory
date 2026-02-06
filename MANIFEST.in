@@ -1,0 +1,7 @@
+include README.md
+include LICENSE
+include SKILL.md
+recursive-include agents *.yaml
+recursive-include scripts *.py
+recursive-include docs *.md
+include mkdocs.yml

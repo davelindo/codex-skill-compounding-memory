@@ -1,0 +1,28 @@
+site_name: Compounding Memory
+site_description: Codex skill for journaling and promoting durable lessons.
+
+repo_url: https://github.com/davelindo/codex-skill-compounding-memory
+repo_name: davelindo/codex-skill-compounding-memory
+
+# Recommended for GitHub Pages canonical URLs.
+site_url: https://davelindo.github.io/codex-skill-compounding-memory/
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: amber
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Usage: usage.md
+  - Security: security.md
+  - Development: dev.md
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.superfences

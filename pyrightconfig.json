@@ -1,0 +1,4 @@
+{
+  "include": ["compounding_memory", "scripts", "tests"],
+  "typeCheckingMode": "basic"
+}

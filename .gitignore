@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.venv/
+venv/
+
+# Builds
+dist/
+build/
+*.egg-info/
+
+# MkDocs
+site/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Compounding Memory"
+  short_description: "Journal and promote durable lessons learned"
+  default_prompt: "Use $compounding-memory to capture and promote general lessons into themed memory."

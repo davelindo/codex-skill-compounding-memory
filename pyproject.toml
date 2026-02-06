@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "compounding-memory"
+version = "0.1.0"
+description = "Codex skill to journal and promote durable lessons (with strict secret redaction)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["codex", "memory", "journal", "lint", "redaction"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "pytest>=7.4",
+  "ruff>=0.5.0",
+]
+docs = [
+  "mkdocs>=1.5",
+  "mkdocs-material>=9.5",
+  "pymdown-extensions>=10.0",
+]
+
+[project.scripts]
+compounding-memory = "compounding_memory.cli:main"
+compounding-memory-stripe = "compounding_memory.stripe:main"
+compounding-memory-digest-history = "compounding_memory.digest_history:main"
+compounding-memory-lint = "compounding_memory.lint_memories:main"
+
+[project.urls]
+Homepage = "https://davelindo.github.io/codex-skill-compounding-memory/"
+Repository = "https://github.com/davelindo/codex-skill-compounding-memory"
+Issues = "https://github.com/davelindo/codex-skill-compounding-memory/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+exclude = ["docs*", "site*", "tests*", "scripts*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["compounding_memory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
