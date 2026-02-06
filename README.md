@@ -4,7 +4,7 @@
 [![Docs](https://github.com/davelindo/codex-skill-compounding-memory/actions/workflows/pages.yml/badge.svg)](https://davelindo.github.io/codex-skill-compounding-memory/)
 [![License](https://img.shields.io/github/license/davelindo/codex-skill-compounding-memory)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.1-blue)
 
 Capture and compound durable, cross-project lessons from long Codex runs into a small, curated memory store.
 
@@ -26,7 +26,8 @@ The goal is not "project notes". It's durable patterns: what repeatedly breaks, 
 ## Why This Project Is Useful
 
 - Zero setup for users: `digest-history` self-bootstraps on first run (managed venv + model download)
-- Generalizes across stacks: semantic clustering of “episodes” (not hardcoded themes)
+- Automatic onboarding: if `CODEX_HOME` has no curated memory yet, the first `digest-history` run seeds `memory.md`, `memories/failure-modes.md`, and `memories/tooling.md`
+- Generalizes across stacks: semantic clustering of "episodes" (not hardcoded themes)
 - Safer by design:
   - `stripe` refuses to write secret-like inputs
   - `lint` fails closed and redacts matches in output

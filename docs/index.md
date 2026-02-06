@@ -10,5 +10,5 @@ What this skill is for:
 
 Key commands:
 - `stripe`: append a journal stripe entry and then secret-lint the store.
-- `digest-history`: create a sanitized digest from `history.jsonl` (aggregate only).
+- `digest-history`: create a semantic, aggregate-only digest from `history.jsonl` (and seed baseline memory on first run).
 - `lint`: secret-lint and enforce size caps.

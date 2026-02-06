@@ -28,6 +28,7 @@ Notes:
 - First run may create a managed venv under `CODEX_HOME/.cache/compounding-memory/.venv`.
 - First run will download an embedding model.
 - Output is aggregate-only (no raw history lines are written).
+- If your memory store is empty, the first run seeds `memory.md`, `memories/failure-modes.md`, and `memories/tooling.md`.
 
 This reads `CODEX_HOME/history.jsonl` and writes a report to:
 

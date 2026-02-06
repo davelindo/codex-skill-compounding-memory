@@ -47,6 +47,7 @@ Use this to find recurring patterns (errors, tools, libraries) without copying r
 Notes:
 - The digest clusters episodes using CPU embeddings.
 - First run will download an embedding model.
+- If the memory store is empty, the first run seeds `memory.md` plus a couple of curated theme files.
 
 1. Run `scripts/digest_history.py` to create a compact, redacted digest under `~/.codex/memories/_ingest/`.
 2. Use the digest to decide what to promote into curated theme files.

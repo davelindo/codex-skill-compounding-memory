@@ -8,6 +8,7 @@ This project is designed to reduce accidental secret leakage into durable notes.
 - Fail-closed behavior: lint returns non-zero on any match.
 - Stripe input pre-check: refuses to write if any input field matches a secret-like pattern.
 - Digest is aggregate-only: it does not write raw history lines to disk. It computes embeddings from a sanitized representation.
+- Onboarding seed (first run) is aggregate-only: it seeds baseline curated files from history signals, not raw logs.
 
 ## What it does not do
 

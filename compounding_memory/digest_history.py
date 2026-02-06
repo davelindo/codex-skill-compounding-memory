@@ -38,6 +38,7 @@ from .embedding import (
     decode_f32,
     encode_f32,
 )
+from .onboarding import maybe_seed_from_history
 from .paths import resolve_codex_home
 from .sanitize import sanitize_for_embedding
 
@@ -763,6 +764,18 @@ def main(argv: list[str] | None = None) -> int:
         pass
 
     _store_clusters_to_state(state, clusters=clusters, next_id=next_id, dim=dim)
+
+    # Onboarding (zero-touch): if the curated store is empty, seed a baseline
+    # memory + a couple of curated theme files using aggregate signals.
+    maybe_seed_from_history(
+        codex_home=codex_home,
+        state=state,
+        digest_path=digest_path,
+        clusters=clusters,
+        top_cluster_ids=top_ids,
+        embed_backend=embed_backend_effective,
+        embed_model=embed_model_name,
+    )
 
     digest_meta = {
         "created_at": now_utc.isoformat(timespec="seconds"),
